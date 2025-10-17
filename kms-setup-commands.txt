@@ -1,0 +1,21 @@
+# Create KMS Key
+aws kms create-key --description "KMS key for codtech chaman2025 S3 encryption" \
+  --key-usage ENCRYPT_DECRYPT --origin AWS_KMS
+
+# (Copy KeyId from output)
+# Create alias
+aws kms create-alias --alias-name alias/codtech-chaman2025-kms --target-key-id <KEY_ID>
+
+# Enable bucket encryption with KMS key
+aws s3api put-bucket-encryption \
+  --bucket codtech-intern-chaman2025-bucket \
+  --server-side-encryption-configuration '{
+    "Rules": [
+      {
+        "ApplyServerSideEncryptionByDefault": {
+          "SSEAlgorithm": "aws:kms",
+          "KMSMasterKeyID": "<KEY_ID>"
+        }
+      }
+    ]
+  }'
